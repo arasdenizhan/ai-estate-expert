@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  api:
+  consumer-app:
     build:
       context: ../estate-information-consumer/
       dockerfile: Dockerfile
@@ -22,8 +22,30 @@ services:
       - EMBED_API_MODEL=nomic-embed-text
     networks:
       - app-network
+  
+  analyzer-app:
+    build:
+      context: ../estate-price-analyzer/
+      dockerfile: Dockerfile
+    ports:
+      - "8091:8091"
+    depends_on:
+      - postgres
+      - ollama
+    environment:
+      - SPRING_AI_OLLAMA_BASE_URL=http://ollama:11434
+      - SPRING_AI_OLLAMA_MODEL=llama3.1
+      - AGENT_LANGUAGE=TURKISH
+      - AGENT_EMBED_MODEL=nomic-embed-text
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=estate-info-db
+      - DB_USER=estate-info
+      - DB_PASSWORD=estate123
+    networks:
+      - app-network
 
-  scraper:
+  scraper-app:
     build:
       context: ../go-scraper
       dockerfile: Dockerfile
@@ -94,7 +116,9 @@ services:
       - ollama
     environment:
       - OLLAMA_HOST=ollama:11434
-    command: pull nomic-embed-text
+    entrypoint: ["/bin/sh", "-c"]
+    command: 
+      - "ollama pull nomic-embed-text && ollama pull llama3.1"
     networks:
       - app-network
 

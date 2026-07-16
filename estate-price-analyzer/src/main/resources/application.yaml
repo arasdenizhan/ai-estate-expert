@@ -1,0 +1,22 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: estate-price-analyzer
+  ai:
+    ollama:
+      base-url: ${SPRING_AI_OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${SPRING_AI_OLLAMA_MODEL:llama3.1}
+      embedding:
+        model: ${AGENT_EMBED_MODEL:nomic-embed-text}
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:estate-info-db}
+    driverClassName: org.postgresql.Driver
+    username: ${DB_USER:estate-info}
+    password: ${DB_PASSWORD:estate123}
+
+agent:
+  language: ${AGENT_LANGUAGE:TURKISH}

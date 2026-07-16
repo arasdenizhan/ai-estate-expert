@@ -11,7 +11,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
     properties:
-      spring.json.value.default.type: io.github.arasdenizhan.estate_information_consumer.model.kafka.PropertyInfoEvent
+      spring.json.value.default.type: io.github.arasdenizhan.estateinformationconsumer.model.kafka.PropertyInfoEvent
       spring.json.trusted.packages: "*"
 
   datasource:
