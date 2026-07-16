@@ -1,4 +1,3 @@
-# 1. Aşama: Build
 FROM golang:1.26-bookworm AS builder
 
 RUN apt-get update && apt-get install -y \

@@ -16,9 +16,9 @@ func main() {
 	if broker == "" {
 		broker = "localhost:9092"
 	}
-	log.Printf("Kafka'ya bağlanılıyor: %s", broker)
+	log.Printf("Connecting to kafka: %s", broker)
 
-	producer, err := kafka.NewProducer(broker, "emlak-ilanlari")
+	producer, err := kafka.NewProducer(broker, "property-information")
 	if err != nil {
 		log.Fatalf("Producer başlatılamadı: %v", err)
 	}
@@ -37,17 +37,17 @@ func main() {
 
 	go scraper.Start(propertyChannel)
 
-	log.Println("İlanlar bekleniyor...")
+	log.Println("Waiting listings...")
 	count := 0
 
 	for prop := range propertyChannel {
 		err := producer.SendProperty(prop)
 		if err != nil {
-			log.Printf("Kafka'ya gönderilemedi: %v", err)
+			log.Printf("Could not sent to kafka: %v", err)
 		} else {
-			log.Printf("Kafka'ya basıldı: %s", prop.Title)
+			log.Printf("Successfully sent to kafka: %s", prop.Title)
 		}
 	}
 
-	log.Printf("✅ İşlem tamamlandı. Toplam %d ilan çekildi ve işlendi.\n", count)
+	log.Printf("✅ Operation completed. Total %d listings fetched and processed.\n", count)
 }

@@ -52,7 +52,7 @@ func NewScraper(cfg Config) *Scraper {
 func (s *Scraper) Start(results chan<- models.Property) {
 	s.setupCallbacks(results)
 
-	log.Println("Scraping işlemi başlatılıyor...")
+	log.Println("Scraping operation starting...")
 
 	for page := 1; page <= s.config.Pages; page++ {
 		url := s.config.BaseURL
@@ -60,7 +60,7 @@ func (s *Scraper) Start(results chan<- models.Property) {
 			url = fmt.Sprintf("%s&sayfa=%d", s.config.BaseURL, page)
 		}
 
-		log.Printf("[KUYRUK] Sayfa %d eklendi\n", page)
+		log.Printf("[QUEUE] Page %d added\n", page)
 		s.listC.Visit(url)
 	}
 
@@ -74,7 +74,7 @@ func (s *Scraper) setupCallbacks(results chan<- models.Property) {
 	s.listC.OnHTML("script#listing-realestate-schema", func(e *colly.HTMLElement) {
 		var schemaData ListSchema
 		if err := json.Unmarshal([]byte(e.Text), &schemaData); err != nil {
-			log.Println("Liste JSON Parse Hatası:", err)
+			log.Println("List JSON Parse Error:", err)
 			return
 		}
 
@@ -113,7 +113,7 @@ func (s *Scraper) setupCallbacks(results chan<- models.Property) {
 
 		var detailData DetailSchema
 		if err := json.Unmarshal([]byte(e.Text), &detailData); err != nil {
-			log.Println("Detay JSON Parse Hatası:", err)
+			log.Println("Detail JSON Parse Error:", err)
 			return
 		}
 
@@ -130,9 +130,9 @@ func (s *Scraper) setupCallbacks(results chan<- models.Property) {
 	})
 
 	s.listC.OnError(func(r *colly.Response, err error) {
-		log.Printf("Liste İstek Hatası: %v - URL: %s\n", err, r.Request.URL)
+		log.Printf("List Request Error: %v - URL: %s\n", err, r.Request.URL)
 	})
 	s.detC.OnError(func(r *colly.Response, err error) {
-		log.Printf("Detay İstek Hatası: %v - URL: %s\n", err, r.Request.URL)
+		log.Printf("Detail Request Error: %v - URL: %s\n", err, r.Request.URL)
 	})
 }
